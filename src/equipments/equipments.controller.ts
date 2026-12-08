@@ -1,4 +1,16 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { EquipmentsService } from './equipments.service.js';
 import { CreateEquipmentDto } from './dto/create-equipment.dto.js';
 import { UpdateEquipmentDto } from './dto/update-equipment.dto.js';
@@ -10,7 +22,12 @@ export class EquipmentsController {
   constructor(private readonly service: EquipmentsService) {}
 
   @Get()
-  findAll(@Query('type') type?: string, @Query('status') status?: string, @Query('page') page = '1', @Query('limit') limit = '10') {
+  findAll(
+    @Query('type') type?: string,
+    @Query('status') status?: string,
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ) {
     const pageNumber = this.parsePage(page);
     const limitNumber = this.parseLimit(limit);
     return this.service.findAll(type, status, pageNumber, limitNumber);
@@ -18,32 +35,48 @@ export class EquipmentsController {
 
   @Get('search')
   search(@Query('q') q?: string) {
-    if (!q || q.trim() === '') throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
+    if (!q || q.trim() === '')
+      throw new BadRequestException('ต้องระบุคำค้น q ใน Query String');
     return { data: this.service.search(q) };
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) { return this.service.findOne(id); }
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.service.findOne(id);
+  }
 
   @Post()
-  create(@Body() dto: CreateEquipmentDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateEquipmentDto) {
+    return this.service.create(dto);
+  }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateEquipmentDto) { return this.service.update(id, dto); }
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateEquipmentDto,
+  ) {
+    return this.service.update(id, dto);
+  }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void { this.service.remove(id); }
+  remove(@Param('id', ParseIntPipe) id: number): void {
+    this.service.remove(id);
+  }
 
   private parsePage(value: string): number {
     const number = Number(value);
-    if (!Number.isInteger(number) || number < 1) throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+    if (!Number.isInteger(number) || number < 1)
+      throw new BadRequestException('page ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
     return number;
   }
 
   private parseLimit(value: string): number {
     const number = Number(value);
-    if (!Number.isInteger(number) || number < 1 || number > MAX_LIMIT) throw new BadRequestException(`limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`);
+    if (!Number.isInteger(number) || number < 1 || number > MAX_LIMIT)
+      throw new BadRequestException(
+        `limit ต้องเป็นจำนวนเต็มระหว่าง 1 ถึง ${MAX_LIMIT}`,
+      );
     return number;
   }
 }
